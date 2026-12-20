@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="兵庫決勝ダイジェスト">
+  <meta name="theme-color" content="#07101f">
+  <title>兵庫県決勝 自家製ダイジェストプレイヤー｜U-8 観戦用</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <style>
+    :root {
+      --bg-base: #060d19;
+      --bg-surface: #0f1b2e;
+      --bg-surface-2: #162540;
+      --bg-card: #122038;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(245, 158, 11, 0.55);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --pitch-green: #22c55e;
+      --pitch-green-dark: #15803d;
+      --gold: #fbbf24;
+      --gold-deep: #d97706;
+      --danger: #ef4444;
+      --sky: #38bdf8;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #0f213d 0%, var(--bg-base) 58%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.5;
+      min-height: 100dvh;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      color: inherit;
+      background: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ===== App Shell ===== */
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ===== Header ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 27, 46, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pitch-green), var(--pitch-green-dark));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+    }
+
+    .brand-title {
+      font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--gold);
+      margin: 2px 0 0;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #081222;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-switch button {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .mode-switch button.active {
+      background: linear-gradient(135deg, var(--pitch-green), #16a34a);
+      color: #03150a;
+    }
+
+    .mode-switch button.active.edit-active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #1c1002;
+    }
+
+    .btn-pill {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-tv {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(147, 197, 253, 0.4);
+      color: #fff;
+    }
+
+    /* ===== Notice Banner (file:// or error helper) ===== */
+    .notice-banner {
+      display: none;
+      background: rgba(217, 119, 6, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #fef3c7;
+      gap: 8px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .notice-banner.show {
+      display: flex;
+    }
+
+    .notice-banner code {
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      color: #fde68a;
+      word-break: break-all;
+    }
+
+    .notice-close {
+      font-size: 1.1rem;
+      padding: 2px 8px;
+      color: #fde68a;
+      flex-shrink: 0;
+    }
+
+    /* ===== Stage (Video + Telop) ===== */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #040914;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .video-outer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    #yt-player,
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ===== Overlays inside Video Frame ===== */
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(12, 27, 52, 0.94) 0%, rgba(4, 10, 22, 0.97) 100%);
+      backdrop-filter: blur(6px);
+    }
+
+    .stage-overlay.show {
+      display: flex;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .overlay-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #1c1002;
+      font-weight: 900;
+      font-size: clamp(0.85rem, 2.4vw, 1.15rem);
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .overlay-title {
+      font-size: clamp(1.05rem, 2.8vw, 1.6rem);
+      color: var(--pitch-green);
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .overlay-telop {
+      font-size: clamp(1.35rem, 4.2vw, 2.6rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.55;
+      max-width: 92%;
+      margin: 0;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .overlay-countdown-track {
+      width: min(320px, 75%);
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .overlay-countdown-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pitch-green), var(--gold));
+      border-radius: 999px;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .overlay-btn {
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      background: linear-gradient(135deg, var(--pitch-green), #16a34a);
+      color: #03150a;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
+    }
+
+    .overlay-btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* ===== Telop Board (Huge text for 2nd graders) ===== */
+    .telop-board {
+      background: linear-gradient(180deg, #0d1b33 0%, #091325 100%);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .telop-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .telop-clip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(0.82rem, 2vw, 0.98rem);
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .telop-time-badge {
+      font-variant-numeric: tabular-nums;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .telop-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .telop-status-pill.paused {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pitch-green), var(--gold));
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .telop-text {
+      margin: 2px 0 0;
+      font-size: clamp(1.32rem, 3.6vw, 2.35rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.62;
+      letter-spacing: 0.02em;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      word-break: auto-phrase;
+    }
+
+    ruby rt {
+      font-size: 0.46em;
+      font-weight: 700;
+      color: #fde68a;
+      letter-spacing: 0.02em;
+    }
+
+    body.no-ruby ruby rt {
+      display: none;
+    }
+
+    .coach-memo-box {
+      display: none;
+      margin-top: 4px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.11);
+      border-left: 4px solid var(--sky);
+      font-size: 0.88rem;
+      color: #e0f2fe;
+    }
+
+    .coach-memo-box.show {
+      display: block;
+    }
+
+    /* ===== Clip-End Inline Bar ===== */
+    .clip-end-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(251, 191, 36, 0.35);
+    }
+
+    .clip-end-bar.show {
+      display: flex;
+    }
+
+    .clip-end-bar .end-msg {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* ===== Main Control Bar ===== */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ctrl {
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ctrl:hover {
+      border-color: var(--pitch-green);
+    }
+
+    .btn-primary-digest {
+      background: linear-gradient(135deg, var(--pitch-green), #16a34a);
+      color: #03150a;
+      border: none;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.32);
+      padding: 8px 18px;
+    }
+
+    .btn-primary-digest.running {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #1c1002;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.32);
+    }
+
+    .btn-icon-only {
+      min-width: 46px;
+      padding: 8px 12px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #081222;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      min-height: 40px;
+      min-width: 52px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .speed-btn.active {
+      background: var(--gold);
+      color: #1c1002;
+    }
+
+    .toggle-chip {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #091325;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-sub);
+    }
+
+    .toggle-chip.on {
+      border-color: var(--sky);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    /* ===== Clip Cards Section ===== */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .clip-card {
+      text-align: left;
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 86px;
+      transition: border-color 0.16s, background 0.16s, transform 0.1s;
+    }
+
+    .clip-card:hover {
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    .clip-card.active {
+      background: linear-gradient(160deg, rgba(34, 197, 94, 0.2), rgba(18, 32, 56, 0.95));
+      border-color: var(--pitch-green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .clip-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clip-num {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+    }
+
+    .clip-card.active .clip-num {
+      background: var(--pitch-green);
+      color: #03150a;
+    }
+
+    .clip-dur {
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .clip-card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .clip-card-memo {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ===== Coach Edit Panel (hidden in Presentation Mode) ===== */
+    .editor-panel {
+      display: none;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(180deg, #131d33 0%, #0d1629 100%);
+    }
+
+    body.edit-mode .editor-panel {
+      display: block;
+    }
+
+    .editor-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .live-time-chip {
+      font-variant-numeric: tabular-nums;
+      background: #060d19;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .save-toast {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #86efac;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .save-toast.show {
+      opacity: 1;
+    }
+
+    .time-adjust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .time-box {
+      background: rgba(6, 13, 25, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .time-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .time-box-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .time-value-display {
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .nudge-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nudge-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+    }
+
+    .nudge-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .nudge-helper-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .helper-btn {
+      flex: 1 1 120px;
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      color: #bbf7d0;
+    }
+
+    .helper-btn.sky {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* font-size: 16px prevents iOS Safari auto-zoom on focus! */
+    .field-input, .field-textarea {
+      width: 100%;
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #060d19;
+      color: #fff;
+      line-height: 1.45;
+    }
+
+    .field-textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .editor-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    .json-io-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .json-paste-area {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .json-paste-area.show {
+      display: flex;
+    }
+
+    /* ===== Footer shortcut hint ===== */
+    .footer-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 4px 8px;
+    }
+
+    /* =====================================================================
+       TV / THEATER MODE (Optimized for iPhone HDMI Cable + Classroom TV!)
+       ===================================================================== */
+    body.tv-mode {
+      overflow: hidden;
+      background: #02060e;
+    }
+
+    body.tv-mode .app-shell {
+      max-width: none;
+      width: 100vw;
+      height: 100dvh;
+      padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+      gap: 6px;
+    }
+
+    body.tv-mode .app-header,
+    body.tv-mode .notice-banner,
+    body.tv-mode .clips-section,
+    body.tv-mode .editor-panel,
+    body.tv-mode .footer-hint,
+    body.tv-mode .coach-memo-box {
+      display: none !important;
+    }
+
+    body.tv-mode .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 6px;
+      gap: 6px;
+      border: none;
+      border-radius: 0;
+      background: #02060e;
+      box-shadow: none;
+    }
+
+    body.tv-mode .video-outer {
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 10px;
+    }
+
+    /* Keeps exact 16:9 inside available height without pushing telop off-screen! */
+    body.tv-mode .video-frame {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    body.tv-mode .telop-board {
+      flex: 0 0 auto;
+      padding: 8px 14px 10px;
+      gap: 5px;
+      border-width: 2px;
+    }
+
+    body.tv-mode .telop-text {
+      font-size: clamp(1.22rem, 3.3vw, 2.55rem);
+      line-height: 1.5;
+    }
+
+    body.tv-mode .controls-bar {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      background: rgba(15, 27, 46, 0.94);
+    }
+
+    body.tv-mode .controls-bar .btn-ctrl {
+      min-height: 40px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+    }
+
+    body.tv-mode .controls-bar .speed-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    body.tv-mode .controls-bar .hide-in-tv {
+      display: none;
+    }
+
+    body.tv-mode.tv-clean-bar .controls-bar {
+      display: none !important;
+    }
+
+    /* Floating mini restore button when TV bar is hidden */
+    .tv-floating-bar {
+      display: none;
+      position: fixed;
+      top: calc(8px + var(--safe-top));
+      right: calc(10px + var(--safe-right));
+      z-index: 60;
+      gap: 6px;
+    }
+
+    body.tv-mode .tv-floating-bar {
+      display: flex;
+    }
+
+    .tv-mini-btn {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(6, 13, 25, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+    }
+
+    /* ===== Responsive: iPhone Portrait ===== */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(10px + var(--safe-left));
+        gap: 10px;
+      }
+
+      .app-header {
+        padding: 8px 10px;
+      }
+
+      .stage-wrap {
+        padding: 8px;
+      }
+
+      .telop-board {
+        padding: 10px 12px;
+      }
+
+      .controls-bar {
+        padding: 8px 10px;
+      }
+
+      .controls-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .btn-primary-digest {
+        flex: 1 1 auto;
+      }
+
+      .clip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== Responsive: iPhone Landscape (HDMI Mirroring without TV mode yet) ===== */
+    @media (orientation: landscape) and (max-height: 540px) {
+      body:not(.edit-mode):not(.tv-mode) .app-header {
+        padding: 6px 10px;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .brand-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .brand-sub {
+        display: none;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .stage-wrap {
+        padding: 6px;
+        gap: 6px;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .video-frame {
+        max-height: 54dvh;
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 16 / 9;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .telop-board {
+        padding: 6px 12px;
+        gap: 4px;
+      }
+
+      body:not(.edit-mode):not(.tv-mode) .telop-text {
+        font-size: clamp(1.1rem, 3vw, 1.85rem);
+        line-height: 1.45;
+      }
+
+      /* Inside TV mode on short landscape iPhone screens */
+      body.tv-mode .telop-board {
+        padding: 5px 12px 6px;
+        gap: 3px;
+      }
+
+      body.tv-mode .telop-meta-row {
+        font-size: 0.74rem;
+      }
+
+      body.tv-mode .telop-text {
+        font-size: clamp(1.08rem, 2.9vw, 1.9rem);
+        line-height: 1.42;
+      }
+
+      body.tv-mode .controls-bar {
+        padding: 4px 8px;
+      }
+
+      body.tv-mode .controls-bar .btn-ctrl {
+        min-height: 34px;
+        padding: 4px 9px;
+        font-size: 0.78rem;
+      }
+
+      body.tv-mode .controls-bar .speed-btn {
+        min-height: 30px;
+        min-width: 40px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating corner controls visible only in TV / Theater mode -->
+  <div class="tv-floating-bar" aria-label="テレビ投影クイック操作">
+    <button type="button" class="tv-mini-btn" id="btnToggleTvControls">🎛 操作バー隠す</button>
+    <button type="button" class="tv-mini-btn" id="btnExitTvMode">✕ テレビ投影終了</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚽</div>
+        <div>
+          <h1 class="brand-title">兵庫県決勝 ダイジェストプレイヤー</h1>
+          <p class="brand-sub">ジンガ三木（白） 2-0 センアーノ神戸（エンジ）｜U-8 観戦用</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="tablist" aria-label="表示モード切替">
+          <button type="button" id="btnModeShow" class="active" role="tab" aria-selected="true">上映モード</button>
+          <button type="button" id="btnModeEdit" role="tab" aria-selected="false">コーチ編集</button>
+        </div>
+        <button type="button" class="btn-pill btn-tv" id="btnTvMode">📺 テレビ投影</button>
+      </div>
+    </header>
+
+    <!-- Local file:// or YouTube error helper banner -->
+    <div class="notice-banner" id="noticeBanner" role="status">
+      <div id="noticeText"></div>
+      <button type="button" class="notice-close" id="btnCloseNotice" aria-label="閉じる">✕</button>
+    </div>
+
+    <!-- Main Stage: 16:9 Video + Extra-Large Telop -->
+    <main class="stage-wrap">
+      <div class="video-outer">
+        <div class="video-frame">
+          <div id="yt-player"></div>
+
+          <!-- Transition / Digest Finish / Error Overlay -->
+          <div class="stage-overlay" id="stageOverlay" aria-live="polite">
+            <div class="overlay-badge" id="overlayBadge">つぎのシーン</div>
+            <h2 class="overlay-title" id="overlayTitle"></h2>
+            <p class="overlay-telop" id="overlayTelop"></p>
+            <div class="overlay-countdown-track" id="overlayTrack">
+              <div class="overlay-countdown-fill" id="overlayFill"></div>
+            </div>
+            <div class="overlay-actions" id="overlayActions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telop Board -->
+      <section class="telop-board" aria-label="2年生向けテロップ">
+        <div class="telop-meta-row">
+          <div class="telop-clip-label">
+            <span id="currentClipTitle">① 前からのプレスと激しい球際</span>
+            <span class="telop-time-badge" id="currentClipRange">08:52 - 09:12</span>
+          </div>
+          <span class="telop-status-pill paused" id="statusPill">待機中</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="clipProgressFill"></div>
+        </div>
+
+        <p class="telop-text" id="telopText"></p>
+
+        <div class="coach-memo-box" id="coachMemoBox">
+          <strong>📝 コーチメモ：</strong><span id="coachMemoText"></span>
+        </div>
+
+        <!-- Appears cleanly when a single clip stops at its end time -->
+        <div class="clip-end-bar" id="clipEndBar">
+          <span class="end-msg">⏸ このシーン終了</span>
+          <button type="button" class="btn-ctrl" id="btnEndReplay" style="min-height:38px;padding:4px 12px;font-size:0.84rem;">↺ もう1回見る</button>
+          <button type="button" class="btn-ctrl btn-primary-digest" id="btnEndNext" style="min-height:38px;padding:4px 14px;font-size:0.84rem;">つぎのシーンへ ⏭</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Playback Controls -->
+    <section class="controls-bar" aria-label="再生コントロール">
+      <div class="controls-group">
+        <button type="button" class="btn-ctrl btn-primary-digest" id="btnDigestPlay">▶ ダイジェスト連続再生</button>
+        <button type="button" class="btn-ctrl btn-icon-only" id="btnPlayPause" title="再生 / 一時停止 (Space)">⏯</button>
+        <button type="button" class="btn-ctrl" id="btnReplay" title="現在のクリップを頭から再生 (R)">↺ もう1回</button>
+        <button type="button" class="btn-ctrl btn-icon-only" id="btnPrev" title="前のクリップ (←)">⏮</button>
+        <button type="button" class="btn-ctrl btn-icon-only" id="btnNext" title="次のクリップ (→)">⏭</button>
+      </div>
+
+      <div class="controls-group">
+        <div class="speed-group" role="group" aria-label="再生速度">
+          <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
+          <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
+          <button type="button" class="speed-btn active" data-rate="1">標準</button>
+        </div>
+        <button type="button" class="toggle-chip on hide-in-tv" id="btnToggleRuby">ふりがな ON</button>
+        <button type="button" class="toggle-chip hide-in-tv" id="btnToggleMemo">メモ表示 OFF</button>
+      </div>
+    </section>
+
+    <!-- Individual Clip Cards -->
+    <section class="section-card clips-section" aria-label="個別クリップ一覧">
+      <div class="section-head">
+        <h2 class="section-title">🎬 個別クリップ再生（タップで開始→終了秒で自動停止）</h2>
+        <span class="telop-time-badge" id="totalDurationBadge">全5シーン・約2分05秒</span>
+      </div>
+      <div class="clip-grid" id="clipGrid"></div>
+    </section>
+
+    <!-- Coach Fine-Tune / Edit Mode Panel -->
+    <section class="section-card editor-panel" id="editorPanel" aria-label="コーチ用 編集・微調整パネル">
+      <div class="editor-top-bar">
+        <h2 class="section-title" style="color:var(--gold);">🛠 コーチ用：秒数微調整・クリップ編集</h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="save-toast" id="saveToast">✓ 自動保存しました</span>
+          <span class="live-time-chip" id="liveTimeChip">再生位置: 00:00 (0秒)</span>
+        </div>
+      </div>
+
+      <!-- Start & End Fine Tuning -->
+      <div class="time-adjust-grid">
+        <div class="time-box">
+          <div class="time-box-head">
+            <span class="time-box-label">開始時刻（スタート）</span>
+            <span class="time-value-display" id="editStartDisplay">08:52</span>
+          </div>
+          <div class="nudge-row">
+            <button type="button" class="nudge-btn" data-target="start" data-delta="-3">-3秒</button>
+            <button type="button" class="nudge-btn" data-target="start" data-delta="-1">-1秒</button>
+            <button type="button" class="nudge-btn" data-target="start" data-delta="1">+1秒</button>
+            <button type="button" class="nudge-btn" data-target="start" data-delta="3">+3秒</button>
+          </div>
+          <div class="nudge-helper-row">
+            <button type="button" class="helper-btn sky" id="btnSetStartNow">⏱ 今の再生位置をセット</button>
+            <button type="button" class="helper-btn" id="btnPreviewStart">▶ 開始から試聴</button>
+          </div>
+        </div>
+
+        <div class="time-box">
+          <div class="time-box-head">
+            <span class="time-box-label">終了時刻（ストップ）</span>
+            <span class="time-value-display" id="editEndDisplay">09:12</span>
+          </div>
+          <div class="nudge-row">
+            <button type="button" class="nudge-btn" data-target="end" data-delta="-3">-3秒</button>
+            <button type="button" class="nudge-btn" data-target="end" data-delta="-1">-1秒</button>
+            <button type="button" class="nudge-btn" data-target="end" data-delta="1">+1秒</button>
+            <button type="button" class="nudge-btn" data-target="end" data-delta="3">+3秒</button>
+          </div>
+          <div class="nudge-helper-row">
+            <button type="button" class="helper-btn sky" id="btnSetEndNow">⏱ 今の再生位置をセット</button>
+            <button type="button" class="helper-btn" id="btnPreviewEnd">▶ 終了3秒前から試聴</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Fields -->
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="inputClipTitle">シーン名</label>
+          <input type="text" id="inputClipTitle" class="field-input" placeholder="例：① 前からのプレスと激しい球際">
+        </div>
+
+        <div class="field-group">
+          <label for="inputClipTelop">2年生向けテロップ（<span class="field-hint">「漢字(かんじ)」と書くと自動でふりがなが付きます</span>）</label>
+          <textarea id="inputClipTelop" class="field-textarea" placeholder="例：ボールに一番(いちばん)先(さき)にさわる！"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label for="inputClipMemo">コーチ用メモ（通常の上映画面には表示されません）</label>
+          <textarea id="inputClipMemo" class="field-textarea" style="min-height:58px;" placeholder="指導のポイントや声かけメモ"></textarea>
+        </div>
+      </div>
+
+      <!-- Clip CRUD Actions -->
+      <div class="editor-actions-row">
+        <button type="button" class="btn-ctrl" id="btnAddClip">＋ クリップを追加</button>
+        <button type="button" class="btn-ctrl" id="btnMoveUp">↑ 前へ移動</button>
+        <button type="button" class="btn-ctrl" id="btnMoveDown">↓ 後ろへ移動</button>
+        <button type="button" class="btn-ctrl btn-danger" id="btnDeleteClip">🗑 このクリップを削除</button>
+        <button type="button" class="btn-ctrl btn-danger" id="btnResetDefaults" style="margin-left:auto;">↺ 初期5シーンに戻す</button>
+      </div>
+
+      <!-- JSON Export / Import -->
+      <div class="json-io-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:0.86rem;font-weight:800;color:var(--text-sub);">💾 設定データのバックアップ・他端末への移行（JSON）</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-ctrl" id="btnExportJson">⬇ JSONファイル書き出し</button>
+          <button type="button" class="btn-ctrl" id="btnCopyJson">📋 JSONをコピー</button>
+          <button type="button" class="btn-ctrl" id="btnImportFileTrigger">⬆ JSONファイル読み込み</button>
+          <button type="button" class="btn-ctrl" id="btnTogglePasteJson">📝 JSON貼り付け読込</button>
+          <input type="file" id="inputImportFile" accept=".json,application/json" style="display:none;">
+        </div>
+        <div class="json-paste-area" id="jsonPasteArea">
+          <textarea id="textareaPasteJson" class="field-textarea" placeholder="ここにコピーしたJSONを貼り付けて「反映する」をタップ"></textarea>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-ctrl btn-primary-digest" id="btnApplyPasteJson">✓ 貼り付けたJSONを反映</button>
+            <button type="button" class="btn-ctrl" id="btnCancelPasteJson">閉じる</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keyboard Shortcut & iPhone Tip Footer -->
+    <footer class="footer-hint">
+      ⌨ キーボード操作：<strong>Space</strong>（再生/停止）・<strong>← / →</strong>（前後クリップ）・<strong>R</strong>（リピート） ｜ 📱 iPhone＋テレビ接続時は<strong>横向き＋「📺 テレビ投影」</strong>がおすすめ
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const VIDEO_ID = '_nFuiwW6TME';
+      const STORAGE_KEY = 'hyogo_final_digest_clips_v1';
+      const TRANSITION_MS = 2000;
+
+      const DEFAULT_CLIPS = [
+        {
+          id: 'clip-1',
+          title: '① 前からのプレスと激しい球際',
+          start: 532,
+          end: 552,
+          telop: 'ボールに一番(いちばん)先(さき)にさわる！強(つよ)いお兄(にい)ちゃんたちの球際(たまぎわ)を見(み)よう',
+          memo: 'センアーノのビルドアップに対するジンガ三木の寄せの速さに注目。'
+        },
+        {
+          id: 'clip-2',
+          title: '② 【1点目】スローインからテンポよく崩した先制点',
+          start: 852,
+          end: 877,
+          telop: 'スローインから一気(いっき)にゴール！みんなでテンポよくつなぐ攻撃(こうげき)',
+          memo: '左サイドから素早く中央へ運び、ゴール前まで連動して決め切る形。'
+        },
+        {
+          id: 'clip-3',
+          title: '③ サイドを広く使った縦突破＆クロス',
+          start: 1708,
+          end: 1728,
+          telop: '広(ひろ)いサイドに開(ひら)いて縦(たて)にしかける！練習(れんしゅう)している形(かたち)と同(おな)じだ！',
+          memo: 'センアーノの右サイド展開→縦突破。普段の「サイドに広がる」練習と繋げる。'
+        },
+        {
+          id: 'clip-4',
+          title: '④ 【2点目】スキを見逃さない追加点',
+          start: 1880,
+          end: 1900,
+          telop: 'チャンスを逃(のが)さない追加点(ついかてん)！チーム全員(ぜんいん)のよろこび方(かた)にも注目(ちゅうもく)',
+          memo: '相手陣地での素早い攻撃から仕留め切る決定力。'
+        },
+        {
+          id: 'clip-5',
+          title: '⑤ 最後の猛攻＆体を張った守備〜試合終了',
+          start: 2475,
+          end: 2515,
+          telop: '最後(さいご)の1秒(びょう)まであきらめない攻撃(こうげき)と、体(からだ)を張(は)ってゴールを守(まも)る守備(しゅび)！',
+          memo: '2点差でも攻め続ける姿勢と、ゴール前を必死に守る執念。'
+        }
+      ];
+
+      // ===== App State =====
+      let clips = loadClips();
+      let currentIndex = 0;
+      let playbackMode = 'single'; // 'single' | 'digest'
+      let playbackRate = 1;
+      let isEditMode = false;
+      let isTvMode = false;
+      let isRubyOn = true;
+      let isMemoVisible = false;
+
+      let player = null;
+      let playerReady = false;
+      let pendingAction = null;
+      let monitorTimer = null;
+      let transitionTimer = null;
+      let autoplayVerifyTimer = null;
+      let ignoreEndUntil = 0;
+      let clipEndedFlag = false;
+      let wakeLockSentinel = null;
+      let saveToastTimer = null;
+
+      // ===== DOM Elements =====
+      const el = {
+        btnModeShow: document.getElementById('btnModeShow'),
+        btnModeEdit: document.getElementById('btnModeEdit'),
+        btnTvMode: document.getElementById('btnTvMode'),
+        btnExitTvMode: document.getElementById('btnExitTvMode'),
+        btnToggleTvControls: document.getElementById('btnToggleTvControls'),
+        noticeBanner: document.getElementById('noticeBanner'),
+        noticeText: document.getElementById('noticeText'),
+        btnCloseNotice: document.getElementById('btnCloseNotice'),
+        stageOverlay: document.getElementById('stageOverlay'),
+        overlayBadge: document.getElementById('overlayBadge'),
+        overlayTitle: document.getElementById('overlayTitle'),
+        overlayTelop: document.getElementById('overlayTelop'),
+        overlayTrack: document.getElementById('overlayTrack'),
+        overlayFill: document.getElementById('overlayFill'),
+        overlayActions: document.getElementById('overlayActions'),
+        currentClipTitle: document.getElementById('currentClipTitle'),
+        currentClipRange: document.getElementById('currentClipRange'),
+        statusPill: document.getElementById('statusPill'),
+        clipProgressFill: document.getElementById('clipProgressFill'),
+        telopText: document.getElementById('telopText'),
+        coachMemoBox: document.getElementById('coachMemoBox'),
+        coachMemoText: document.getElementById('coachMemoText'),
+        clipEndBar: document.getElementById('clipEndBar'),
+        btnEndReplay: document.getElementById('btnEndReplay'),
+        btnEndNext: document.getElementById('btnEndNext'),
+        btnDigestPlay: document.getElementById('btnDigestPlay'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        btnReplay: document.getElementById('btnReplay'),
+        btnPrev: document.getElementById('btnPrev'),
+        btnNext: document.getElementById('btnNext'),
+        btnToggleRuby: document.getElementById('btnToggleRuby'),
+        btnToggleMemo: document.getElementById('btnToggleMemo'),
+        totalDurationBadge: document.getElementById('totalDurationBadge'),
+        clipGrid: document.getElementById('clipGrid'),
+        liveTimeChip: document.getElementById('liveTimeChip'),
+        saveToast: document.getElementById('saveToast'),
+        editStartDisplay: document.getElementById('editStartDisplay'),
+        editEndDisplay: document.getElementById('editEndDisplay'),
+        btnSetStartNow: document.getElementById('btnSetStartNow'),
+        btnSetEndNow: document.getElementById('btnSetEndNow'),
+        btnPreviewStart: document.getElementById('btnPreviewStart'),
+        btnPreviewEnd: document.getElementById('btnPreviewEnd'),
+        inputClipTitle: document.getElementById('inputClipTitle'),
+        inputClipTelop: document.getElementById('inputClipTelop'),
+        inputClipMemo: document.getElementById('inputClipMemo'),
+        btnAddClip: document.getElementById('btnAddClip'),
+        btnMoveUp: document.getElementById('btnMoveUp'),
+        btnMoveDown: document.getElementById('btnMoveDown'),
+        btnDeleteClip: document.getElementById('btnDeleteClip'),
+        btnResetDefaults: document.getElementById('btnResetDefaults'),
+        btnExportJson: document.getElementById('btnExportJson'),
+        btnCopyJson: document.getElementById('btnCopyJson'),
+        btnImportFileTrigger: document.getElementById('btnImportFileTrigger'),
+        inputImportFile: document.getElementById('inputImportFile'),
+        btnTogglePasteJson: document.getElementById('btnTogglePasteJson'),
+        jsonPasteArea: document.getElementById('jsonPasteArea'),
+        textareaPasteJson: document.getElementById('textareaPasteJson'),
+        btnApplyPasteJson: document.getElementById('btnApplyPasteJson'),
+        btnCancelPasteJson: document.getElementById('btnCancelPasteJson')
+      };
+
+      // ===== Utilities =====
+      function cloneDefaults() {
+        return DEFAULT_CLIPS.map(c => ({ ...c }));
+      }
+
+      function loadClips() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaults();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return sanitizeClips(parsed);
+          }
+        } catch (err) {
+          console.warn('localStorage load failed:', err);
+        }
+        return cloneDefaults();
+      }
+
+      function sanitizeClips(arr) {
+        return arr.map((item, idx) => {
+          const start = Math.max(0, Math.round(Number(item.start) || 0));
+          const end = Math.max(start + 1, Math.round(Number(item.end) || start + 15));
+          return {
+            id: typeof item.id === 'string' && item.id ? item.id : `clip-${Date.now()}-${idx}`,
+            title: String(item.title || `シーン ${idx + 1}`),
+            start,
+            end,
+            telop: String(item.telop || ''),
+            memo: String(item.memo || '')
+          };
+        });
+      }
+
+      function saveClips(showIndicator = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clips));
+          if (showIndicator) {
+            el.saveToast.classList.add('show');
+            clearTimeout(saveToastTimer);
+            saveToastTimer = setTimeout(() => el.saveToast.classList.remove('show'), 1800);
+          }
+        } catch (err) {
+          console.warn('localStorage save failed:', err);
+        }
+      }
+
+      function formatTime(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Converts "漢字(かんじ)" into safe <ruby>漢字<rt>かんじ</rt></ruby>
+      function renderRubyHtml(rawText) {
+        const safe = escapeHtml(rawText || '');
+        return safe.replace(/([一-龥々ヶ]+)\(([ぁ-んァ-ヶー]+)\)/g, '<ruby>$1<rt>$2</rt></ruby>');
+      }
+
+      function showNotice(htmlMsg) {
+        el.noticeText.innerHTML = htmlMsg;
+        el.noticeBanner.classList.add('show');
+      }
+
+      function currentClip() {
+        if (currentIndex < 0) currentIndex = 0;
+        if (currentIndex >= clips.length) currentIndex = clips.length - 1;
+        return clips[currentIndex];
+      }
+
+      // ===== Wake Lock (keeps iPhone/PC screen awake during playback if supported) =====
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (_) {
+          // Silently ignore if not supported or blocked
+        }
+      }
+
+      // ===== Rendering =====
+      function renderAll() {
+        renderCurrentClipUI();
+        renderClipGrid();
+        renderEditorFields();
+        renderDigestButtonState();
+      }
+
+      function renderCurrentClipUI() {
+        const clip = currentClip();
+        if (!clip) return;
+        el.currentClipTitle.textContent = clip.title;
+        el.currentClipRange.textContent = `${formatTime(clip.start)} - ${formatTime(clip.end)} (${clip.end - clip.start}秒)`;
+        el.telopText.innerHTML = renderRubyHtml(clip.telop);
+        el.coachMemoText.textContent = clip.memo || '（メモなし）';
+        el.coachMemoBox.classList.toggle('show', isMemoVisible && !isTvMode);
+      }
+
+      function renderClipGrid() {
+        el.clipGrid.innerHTML = '';
+        let totalSec = 0;
+
+        clips.forEach((clip, idx) => {
+          const dur = Math.max(1, clip.end - clip.start);
+          totalSec += dur;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'clip-card' + (idx === currentIndex ? ' active' : '');
+          card.dataset.index = String(idx);
+          card.innerHTML = `
+            <div class="clip-card-top">
+              <span class="clip-num">SCENE ${idx + 1}</span>
+              <span class="clip-dur">${formatTime(clip.start)} - ${formatTime(clip.end)} (${dur}秒)</span>
+            </div>
+            <div class="clip-card-title">${escapeHtml(clip.title)}</div>
+            <div class="clip-card-memo">${escapeHtml(clip.memo)}</div>
+          `;
+          card.addEventListener('click', () => {
+            playSingleClip(idx);
+          });
+          el.clipGrid.appendChild(card);
+        });
+
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        el.totalDurationBadge.textContent = `全${clips.length}シーン・約${mins}分${String(secs).padStart(2, '0')}秒`;
+      }
+
+      function renderEditorFields() {
+        const clip = currentClip();
+        if (!clip) return;
+        el.editStartDisplay.textContent = `${formatTime(clip.start)} (${clip.start}秒)`;
+        el.editEndDisplay.textContent = `${formatTime(clip.end)} (${clip.end}秒)`;
+        if (document.activeElement !== el.inputClipTitle) {
+          el.inputClipTitle.value = clip.title;
+        }
+        if (document.activeElement !== el.inputClipTelop) {
+          el.inputClipTelop.value = clip.telop;
+        }
+        if (document.activeElement !== el.inputClipMemo) {
+          el.inputClipMemo.value = clip.memo;
+        }
+        el.btnDeleteClip.disabled = clips.length <= 1;
+        el.btnMoveUp.disabled = currentIndex === 0;
+        el.btnMoveDown.disabled = currentIndex === clips.length - 1;
+      }
+
+      function renderDigestButtonState() {
+        if (playbackMode === 'digest') {
+          el.btnDigestPlay.classList.add('running');
+          el.btnDigestPlay.textContent = '⏹ 連続再生中（停止）';
+        } else {
+          el.btnDigestPlay.classList.remove('running');
+          el.btnDigestPlay.textContent = '▶ ダイジェスト連続再生';
+        }
+      }
+
+      function updateStatusPill(text, isPlaying) {
+        el.statusPill.textContent = text;
+        el.statusPill.classList.toggle('paused', !isPlaying);
+      }
+
+      // ===== Overlay Helpers =====
+      function hideOverlay() {
+        clearTimeout(transitionTimer);
+        clearTimeout(autoplayVerifyTimer);
+        el.stageOverlay.classList.remove('show');
+        el.overlayFill.style.transition = 'none';
+        el.overlayFill.style.width = '0%';
+      }
+
+      function showTransitionOverlay(nextIdx) {
+        const clip = clips[nextIdx];
+        if (!clip) return;
+
+        el.overlayBadge.textContent = `つぎのシーン (${nextIdx + 1} / ${clips.length})`;
+        el.overlayTitle.textContent = clip.title;
+        el.overlayTelop.innerHTML = renderRubyHtml(clip.telop);
+        el.overlayTrack.style.display = 'block';
+        el.overlayActions.innerHTML = '';
+
+        const btnNow = document.createElement('button');
+        btnNow.type = 'button';
+        btnNow.className = 'overlay-btn';
+        btnNow.textContent = '▶ すぐ再生';
+        btnNow.addEventListener('click', () => {
+          hideOverlay();
+          startClipAt(nextIdx, 'digest');
+        });
+
+        const btnStop = document.createElement('button');
+        btnStop.type = 'button';
+        btnStop.className = 'overlay-btn secondary';
+        btnStop.textContent = 'ストップ';
+        btnStop.addEventListener('click', () => {
+          stopDigestMode();
+        });
+
+        el.overlayActions.appendChild(btnNow);
+        el.overlayActions.appendChild(btnStop);
+
+        el.stageOverlay.classList.add('show');
+
+        // Animate 2-second countdown bar
+        el.overlayFill.style.transition = 'none';
+        el.overlayFill.style.width = '0%';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.overlayFill.style.transition = `width ${TRANSITION_MS}ms linear`;
+            el.overlayFill.style.width = '100%';
+          });
+        });
+
+        clearTimeout(transitionTimer);
+        transitionTimer = setTimeout(() => {
+          if (playbackMode !== 'digest') return;
+          hideOverlay();
+          startClipAt(nextIdx, 'digest');
+
+          // iOS Safari safety check: if auto-resume after timer was blocked, show a 1-tap resume card
+          clearTimeout(autoplayVerifyTimer);
+          autoplayVerifyTimer = setTimeout(() => {
+            if (playbackMode === 'digest' && playerReady && player) {
+              const st = player.getPlayerState();
+              if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+                showTapToResumeOverlay(nextIdx);
+              }
+            }
+          }, 1100);
+        }, TRANSITION_MS);
+      }
+
+      function showTapToResumeOverlay(idx) {
+        const clip = clips[idx];
+        el.overlayBadge.textContent = `シーン ${idx + 1} / ${clips.length}`;
+        el.overlayTitle.textContent = clip.title;
+        el.overlayTelop.innerHTML = renderRubyHtml(clip.telop);
+        el.overlayTrack.style.display = 'none';
+        el.overlayActions.innerHTML = '';
+
+        const btnResume = document.createElement('button');
+        btnResume.type = 'button';
+        btnResume.className = 'overlay-btn';
+        btnResume.textContent = '▶ タップして再生をつづける';
+        btnResume.addEventListener('click', () => {
+          hideOverlay();
+          startClipAt(idx, 'digest');
+        });
+        el.overlayActions.appendChild(btnResume);
+        el.stageOverlay.classList.add('show');
+      }
+
+      function showDigestCompleteOverlay() {
+        el.overlayBadge.textContent = '⚽ ダイジェスト終了！';
+        el.overlayTitle.textContent = 'ジンガ三木 2-0 センアーノ神戸';
+        el.overlayTelop.innerHTML = renderRubyHtml('4年後(ねんご)の自分(じぶん)たちをイメージして、練習(れんしゅう)がんばろう！');
+        el.overlayTrack.style.display = 'none';
+        el.overlayActions.innerHTML = '';
+
+        const btnAgain = document.createElement('button');
+        btnAgain.type = 'button';
+        btnAgain.className = 'overlay-btn';
+        btnAgain.textContent = '↺ もう1回はじめから見る';
+        btnAgain.addEventListener('click', () => {
+          startDigestMode();
+        });
+
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'overlay-btn secondary';
+        btnClose.textContent = '閉じる';
+        btnClose.addEventListener('click', () => {
+          hideOverlay();
+        });
+
+        el.overlayActions.appendChild(btnAgain);
+        el.overlayActions.appendChild(btnClose);
+        el.stageOverlay.classList.add('show');
+      }
+
+      // ===== Core Playback Controls =====
+      function startClipAt(idx, mode, customStartSec = null) {
+        hideOverlay();
+        el.clipEndBar.classList.remove('show');
+        clipEndedFlag = false;
+        currentIndex = Math.max(0, Math.min(idx, clips.length - 1));
+        playbackMode = mode;
+
+        const clip = currentClip();
+        const seekSec = customStartSec !== null ? Math.max(0, customStartSec) : clip.start;
+
+        renderAll();
+        el.clipProgressFill.style.width = '0%';
+        requestWakeLock();
+
+        if (!playerReady || !player) {
+          pendingAction = () => startClipAt(currentIndex, playbackMode, seekSec);
+          updateStatusPill('動画読込中…', false);
+          return;
+        }
+
+        // Guard against stale getCurrentTime() immediately after seekTo
+        ignoreEndUntil = Date.now() + 900;
+        player.setPlaybackRate(playbackRate);
+        player.seekTo(seekSec, true);
+        player.playVideo();
+        updateStatusPill(playbackMode === 'digest' ? '連続再生中' : '再生中', true);
+      }
+
+      function playSingleClip(idx) {
+        startClipAt(idx, 'single');
+      }
+
+      function startDigestMode() {
+        if (clips.length === 0) return;
+        // Start clip 0 directly inside the user tap so iOS Safari unlocks playback cleanly
+        startClipAt(0, 'digest');
+      }
+
+      function stopDigestMode() {
+        hideOverlay();
+        playbackMode = 'single';
+        if (playerReady && player) {
+          player.pauseVideo();
+        }
+        renderDigestButtonState();
+        updateStatusPill('一時停止', false);
+      }
+
+      function replayCurrentClip() {
+        startClipAt(currentIndex, playbackMode);
+      }
+
+      function togglePlayPause() {
+        if (!playerReady || !player) return;
+        hideOverlay();
+        const st = player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
+          player.pauseVideo();
+          updateStatusPill('一時停止', false);
+        } else {
+          if (clipEndedFlag) {
+            replayCurrentClip();
+          } else {
+            player.setPlaybackRate(playbackRate);
+            player.playVideo();
+            updateStatusPill(playbackMode === 'digest' ? '連続再生中' : '再生中', true);
+          }
+        }
+      }
+
+      function stepClip(delta) {
+        const next = currentIndex + delta;
+        if (next < 0 || next >= clips.length) return;
+        startClipAt(next, playbackMode);
+      }
+
+      function setSpeed(rate) {
+        playbackRate = rate;
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.rate) === rate);
+        });
+        if (playerReady && player) {
+          player.setPlaybackRate(rate);
+        }
+      }
+
+      // ===== 100ms Playback Monitor =====
+      function startMonitor() {
+        if (monitorTimer) clearInterval(monitorTimer);
+        monitorTimer = setInterval(() => {
+          if (!playerReady || !player || typeof player.getCurrentTime !== 'function') return;
+
+          const nowSec = player.getCurrentTime() || 0;
+          const clip = currentClip();
+
+          // Live timestamp in Coach Edit Mode
+          if (isEditMode) {
+            el.liveTimeChip.textContent = `再生位置: ${formatTime(nowSec)} (${Math.floor(nowSec)}秒)`;
+          }
+
+          if (!clip) return;
+
+          // Update progress bar relative to active clip
+          const span = Math.max(1, clip.end - clip.start);
+          const pct = Math.max(0, Math.min(100, ((nowSec - clip.start) / span) * 100));
+          el.clipProgressFill.style.width = `${pct.toFixed(1)}%`;
+
+          const st = player.getPlayerState();
+          if (st !== YT.PlayerState.PLAYING) return;
+          if (Date.now() < ignoreEndUntil) return;
+
+          if (nowSec >= clip.end) {
+            handleClipReachedEnd();
+          }
+        }, 100);
+      }
+
+      function handleClipReachedEnd() {
+        if (clipEndedFlag) return;
+        clipEndedFlag = true;
+        el.clipProgressFill.style.width = '100%';
+
+        if (playerReady && player) {
+          player.pauseVideo();
+        }
+
+        if (playbackMode === 'digest') {
+          const nextIdx = currentIndex + 1;
+          if (nextIdx < clips.length) {
+            updateStatusPill('つぎのシーンへ…', false);
+            showTransitionOverlay(nextIdx);
+          } else {
+            playbackMode = 'single';
+            renderDigestButtonState();
+            updateStatusPill('ダイジェスト完了', false);
+            showDigestCompleteOverlay();
+          }
+        } else {
+          updateStatusPill('シーン終了（一時停止）', false);
+          el.btnEndNext.style.display = currentIndex < clips.length - 1 ? 'inline-flex' : 'none';
+          el.clipEndBar.classList.add('show');
+        }
+      }
+
+      // ===== YouTube IFrame API Bootstrap =====
+      window.onYouTubeIframeAPIReady = function () {
+        const playerVars = {
+          autoplay: 0,
+          controls: 1,
+          playsinline: 1,      // Crucial for iPhone Safari inline playback with telop
+          rel: 0,
+          modestbranding: 1,
+          fs: 0,               // Keep users inside our TV Projection mode so telops never disappear
+          iv_load_policy: 3,
+          cc_load_policy: 0
+        };
+
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          playerVars.origin = window.location.origin;
+        }
+
+        player = new YT.Player('yt-player', {
+          videoId: VIDEO_ID,
+          width: '100%',
+          height: '100%',
+          playerVars,
+          events: {
+            onReady: () => {
+              playerReady = true;
+              const first = currentClip();
+              if (first) {
+                player.cueVideoById({ videoId: VIDEO_ID, startSeconds: first.start });
+              }
+              startMonitor();
+              if (pendingAction) {
+                const fn = pendingAction;
+                pendingAction = null;
+                fn();
+              } else {
+                updateStatusPill('準備完了', false);
+              }
+            },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.PLAYING) {
+                player.setPlaybackRate(playbackRate);
+                el.clipEndBar.classList.remove('show');
+                clipEndedFlag = false;
+                updateStatusPill(playbackMode === 'digest' ? '連続再生中' : '再生中', true);
+              } else if (event.data === YT.PlayerState.PAUSED) {
+                if (!clipEndedFlag) {
+                  updateStatusPill('一時停止', false);
+                }
+              } else if (event.data === YT.PlayerState.BUFFERING) {
+                updateStatusPill('読込中…', true);
+              } else if (event.data === YT.PlayerState.ENDED) {
+                handleClipReachedEnd();
+              }
+            },
+            onError: (event) => {
+              const code = event.data;
+              updateStatusPill(`動画エラー (${code})`, false);
+              showNotice(
+                `<strong>YouTube再生エラー（コード ${code}）が発生しました。</strong><br>` +
+                `HTMLファイルを直接開いている（<code>file://</code>）場合、YouTube側の制限で再生できないことがあります。` +
+                `PCではフォルダ内で <code>python -m http.server 8080</code> を実行して <code>http://localhost:8080/hyogo_final_digest.html</code> から開くか、iPhoneでは HTTPS のページ経由で開いてください。`
+              );
+            }
+          }
+        });
+      };
+
+      function loadYouTubeApiScript() {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        tag.onerror = () => {
+          showNotice('YouTubeプレイヤーの読み込みに失敗しました。インターネット接続を確認して再読み込みしてください。');
+        };
+        document.head.appendChild(tag);
+      }
+
+      // ===== Mode Switching (Show / Edit / TV Projection) =====
+      function setEditMode(enabled) {
+        isEditMode = enabled;
+        document.body.classList.toggle('edit-mode', enabled);
+        el.btnModeShow.classList.toggle('active', !enabled);
+        el.btnModeShow.setAttribute('aria-selected', String(!enabled));
+        el.btnModeEdit.classList.toggle('active', enabled);
+        el.btnModeEdit.classList.toggle('edit-active', enabled);
+        el.btnModeEdit.setAttribute('aria-selected', String(enabled));
+        if (enabled) {
+          renderEditorFields();
+        }
+      }
+
+      function enterTvMode() {
+        if (isEditMode) setEditMode(false);
+        isTvMode = true;
+        document.body.classList.add('tv-mode');
+        document.body.classList.remove('tv-clean-bar');
+        el.btnToggleTvControls.textContent = '🎛 操作バー隠す';
+        renderCurrentClipUI();
+        requestWakeLock();
+
+        // Use native fullscreen where supported (PC/Android/iPad); iPhone Safari uses our 100dvh TV mode gracefully
+        const root = document.documentElement;
+        if (root.requestFullscreen && !document.fullscreenElement) {
+          root.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function exitTvMode() {
+        isTvMode = false;
+        document.body.classList.remove('tv-mode', 'tv-clean-bar');
+        renderCurrentClipUI();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      // ===== Event Bindings =====
+      el.btnModeShow.addEventListener('click', () => setEditMode(false));
+      el.btnModeEdit.addEventListener('click', () => setEditMode(true));
+      el.btnTvMode.addEventListener('click', enterTvMode);
+      el.btnExitTvMode.addEventListener('click', exitTvMode);
+      el.btnToggleTvControls.addEventListener('click', () => {
+        const clean = document.body.classList.toggle('tv-clean-bar');
+        el.btnToggleTvControls.textContent = clean ? '🎛 操作バー出す' : '🎛 操作バー隠す';
+      });
+      el.btnCloseNotice.addEventListener('click', () => el.noticeBanner.classList.remove('show'));
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && isTvMode) {
+          // If user pressed ESC on PC fullscreen, also exit TV mode cleanly
+          isTvMode = false;
+          document.body.classList.remove('tv-mode', 'tv-clean-bar');
+          renderCurrentClipUI();
+        }
+      });
+
+      // Main playback buttons
+      el.btnDigestPlay.addEventListener('click', () => {
+        if (playbackMode === 'digest') {
+          stopDigestMode();
+        } else {
+          startDigestMode();
+        }
+      });
+      el.btnPlayPause.addEventListener('click', togglePlayPause);
+      el.btnReplay.addEventListener('click', replayCurrentClip);
+      el.btnPrev.addEventListener('click', () => stepClip(-1));
+      el.btnNext.addEventListener('click', () => stepClip(1));
+      el.btnEndReplay.addEventListener('click', replayCurrentClip);
+      el.btnEndNext.addEventListener('click', () => stepClip(1));
+
+      // Speed buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSpeed(Number(btn.dataset.rate)));
+      });
+
+      // Ruby & Memo toggles
+      el.btnToggleRuby.addEventListener('click', () => {
+        isRubyOn = !isRubyOn;
+        document.body.classList.toggle('no-ruby', !isRubyOn);
+        el.btnToggleRuby.classList.toggle('on', isRubyOn);
+        el.btnToggleRuby.textContent = isRubyOn ? 'ふりがな ON' : 'ふりがな OFF';
+      });
+
+      el.btnToggleMemo.addEventListener('click', () => {
+        isMemoVisible = !isMemoVisible;
+        el.btnToggleMemo.classList.toggle('on', isMemoVisible);
+        el.btnToggleMemo.textContent = isMemoVisible ? 'メモ表示 ON' : 'メモ表示 OFF';
+        renderCurrentClipUI();
+      });
+
+      // ===== Coach Editor Bindings =====
+      document.querySelectorAll('.nudge-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clip = currentClip();
+          if (!clip) return;
+          const target = btn.dataset.target;
+          const delta = Number(btn.dataset.delta);
+
+          if (target === 'start') {
+            clip.start = Math.max(0, clip.start + delta);
+            if (clip.start >= clip.end) clip.end = clip.start + 1;
+          } else {
+            clip.end = Math.max(clip.start + 1, clip.end + delta);
+          }
+          saveClips();
+          renderAll();
+        });
+      });
+
+      el.btnSetStartNow.addEventListener('click', () => {
+        if (!playerReady || !player) return;
+        const clip = currentClip();
+        const sec = Math.max(0, Math.floor(player.getCurrentTime() || 0));
+        clip.start = sec;
+        if (clip.end <= clip.start) clip.end = clip.start + 10;
+        saveClips();
+        renderAll();
+      });
+
+      el.btnSetEndNow.addEventListener('click', () => {
+        if (!playerReady || !player) return;
+        const clip = currentClip();
+        const sec = Math.max(1, Math.floor(player.getCurrentTime() || 0));
+        clip.end = Math.max(clip.start + 1, sec);
+        saveClips();
+        renderAll();
+      });
+
+      el.btnPreviewStart.addEventListener('click', () => {
+        startClipAt(currentIndex, 'single');
+      });
+
+      el.btnPreviewEnd.addEventListener('click', () => {
+        const clip = currentClip();
+        const previewFrom = Math.max(clip.start, clip.end - 3);
+        startClipAt(currentIndex, 'single', previewFrom);
+      });
+
+      el.inputClipTitle.addEventListener('input', (e) => {
+        const clip = currentClip();
+        clip.title = e.target.value;
+        saveClips();
+        renderCurrentClipUI();
+        renderClipGrid();
+      });
+
+      el.inputClipTelop.addEventListener('input', (e) => {
+        const clip = currentClip();
+        clip.telop = e.target.value;
+        saveClips();
+        renderCurrentClipUI();
+      });
+
+      el.inputClipMemo.addEventListener('input', (e) => {
+        const clip = currentClip();
+        clip.memo = e.target.value;
+        saveClips();
+        renderCurrentClipUI();
+        renderClipGrid();
+      });
+
+      el.btnAddClip.addEventListener('click', () => {
+        const now = playerReady && player ? Math.floor(player.getCurrentTime() || 0) : 60;
+        const num = clips.length + 1;
+        clips.push({
+          id: `clip-${Date.now()}`,
+          title: `シーン${num} 新しいハイライト`,
+          start: now,
+          end: now + 20,
+          telop: 'ここを注目(ちゅうもく)して見(み)てみよう！',
+          memo: 'コーチ用メモを入力してください。'
+        });
+        currentIndex = clips.length - 1;
+        saveClips();
+        renderAll();
+      });
+
+      el.btnMoveUp.addEventListener('click', () => {
+        if (currentIndex <= 0) return;
+        [clips[currentIndex - 1], clips[currentIndex]] = [clips[currentIndex], clips[currentIndex - 1]];
+        currentIndex--;
+        saveClips();
+        renderAll();
+      });
+
+      el.btnMoveDown.addEventListener('click', () => {
+        if (currentIndex >= clips.length - 1) return;
+        [clips[currentIndex + 1], clips[currentIndex]] = [clips[currentIndex], clips[currentIndex + 1]];
+        currentIndex++;
+        saveClips();
+        renderAll();
+      });
+
+      el.btnDeleteClip.addEventListener('click', () => {
+        if (clips.length <= 1) return;
+        const clip = currentClip();
+        if (!confirm(`「${clip.title}」を削除しますか？`)) return;
+        clips.splice(currentIndex, 1);
+        if (currentIndex >= clips.length) currentIndex = clips.length - 1;
+        saveClips();
+        renderAll();
+      });
+
+      el.btnResetDefaults.addEventListener('click', () => {
+        if (!confirm('すべての変更を元に戻し、初期の5シーンにリセットしますか？')) return;
+        clips = cloneDefaults();
+        currentIndex = 0;
+        saveClips();
+        renderAll();
+      });
+
+      // JSON Export / Copy / Import
+      function buildExportJson() {
+        return JSON.stringify({
+          version: 1,
+          videoId: VIDEO_ID,
+          updatedAt: new Date().toISOString(),
+          clips
+        }, null, 2);
+      }
+
+      function importFromJsonText(jsonStr) {
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const list = Array.isArray(parsed) ? parsed : parsed.clips;
+          if (!Array.isArray(list) || list.length === 0) {
+            alert('有効なクリップデータが見つかりませんでした。');
+            return false;
+          }
+          clips = sanitizeClips(list);
+          currentIndex = 0;
+          saveClips();
+          renderAll();
+          alert(`${clips.length}件のクリップ設定を読み込みました！`);
+          return true;
+        } catch (err) {
+          alert('JSONの形式が正しくありません。\n' + err.message);
+          return false;
+        }
+      }
+
+      el.btnExportJson.addEventListener('click', () => {
+        const blob = new Blob([buildExportJson()], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hyogo_final_digest_settings.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      el.btnCopyJson.addEventListener('click', async () => {
+        const text = buildExportJson();
+        try {
+          await navigator.clipboard.writeText(text);
+          alert('設定JSONをクリップボードにコピーしました！LINEやメモ帳で別端末へ送れます。');
+        } catch (_) {
+          el.jsonPasteArea.classList.add('show');
+          el.textareaPasteJson.value = text;
+          el.textareaPasteJson.select();
+          alert('下の枠にJSONを表示しました。全選択してコピーしてください。');
+        }
+      });
+
+      el.btnImportFileTrigger.addEventListener('click', () => el.inputImportFile.click());
+      el.inputImportFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importFromJsonText(String(reader.result || ''));
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+
+      el.btnTogglePasteJson.addEventListener('click', () => {
+        el.jsonPasteArea.classList.toggle('show');
+      });
+      el.btnCancelPasteJson.addEventListener('click', () => {
+        el.jsonPasteArea.classList.remove('show');
+      });
+      el.btnApplyPasteJson.addEventListener('click', () => {
+        if (importFromJsonText(el.textareaPasteJson.value)) {
+          el.jsonPasteArea.classList.remove('show');
+          el.textareaPasteJson.value = '';
+        }
+      });
+
+      // ===== Keyboard Shortcuts =====
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          stepClip(1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          stepClip(-1);
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          replayCurrentClip();
+        } else if (e.key === 'Escape' && isTvMode) {
+          exitTvMode();
+        }
+      });
+
+      // ===== Init =====
+      renderAll();
+
+      if (window.location.protocol === 'file:') {
+        showNotice(
+          '<strong>💡 ローカル実行のヒント：</strong> ファイルを直接開いています（<code>file://</code>）。YouTube動画が再生できない場合は、PC側で <code>python -m http.server 8080</code> を起動して <code>http://localhost:8080/hyogo_final_digest.html</code> から開いてください。'
+        );
+      }
+
+      loadYouTubeApiScript();
+    })();
+  </script>
+</body>
+</html>
