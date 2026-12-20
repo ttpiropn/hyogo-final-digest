@@ -1006,7 +1006,7 @@
     }
 
     body.tv-mode.tv-controls-open .telop-board {
-      bottom: calc(74px + var(--safe-bottom));
+      bottom: calc(126px + var(--safe-bottom));
     }
 
     body.tv-mode .telop-meta-row {
@@ -1052,6 +1052,56 @@
 
     body.tv-mode.tv-controls-open .controls-bar {
       display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    /* Scene jump pills inside TV control dock */
+    .tv-scene-strip {
+      display: none;
+      width: 100%;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tv-scene-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    body.tv-mode.tv-controls-open .tv-scene-strip {
+      display: flex;
+    }
+
+    .tv-scene-pill {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(22, 37, 64, 0.92);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .tv-scene-pill.active {
+      background: linear-gradient(135deg, var(--pitch-green), #16a34a);
+      border-color: var(--pitch-green);
+      color: #03150a;
+    }
+
+    .controls-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
     }
 
     body.tv-mode .controls-bar .btn-ctrl {
@@ -1196,7 +1246,13 @@
       }
 
       body.tv-mode.tv-controls-open .telop-board {
-        bottom: calc(58px + var(--safe-bottom));
+        bottom: calc(106px + var(--safe-bottom));
+      }
+
+      body.tv-mode .tv-scene-pill {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
       }
 
       body.tv-mode .telop-text {
@@ -1304,25 +1360,30 @@
 
     <!-- Primary Playback Controls -->
     <section class="controls-bar" aria-label="再生コントロール">
-      <div class="controls-group">
-        <button type="button" class="btn-ctrl btn-primary-digest" id="btnDigestPlay">▶ ダイジェスト連続再生</button>
-        <button type="button" class="btn-ctrl btn-icon-only" id="btnPlayPause" title="再生 / 一時停止 (Space)">⏯</button>
-        <button type="button" class="btn-ctrl" id="btnReplay" title="現在のクリップを頭から再生 (R)">↺ もう1回</button>
-        <button type="button" class="btn-ctrl btn-icon-only" id="btnPrev" title="前のクリップ (←)">⏮</button>
-        <button type="button" class="btn-ctrl btn-icon-only" id="btnNext" title="次のクリップ (→)">⏭</button>
-      </div>
+      <!-- Scene direct-jump bar (visible when ☰ menu is open in TV mode) -->
+      <div class="tv-scene-strip" id="tvSceneStrip" aria-label="テーマ別シーン選択"></div>
 
-      <div class="controls-group">
-        <div class="speed-group" role="group" aria-label="再生速度">
-          <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
-          <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
-          <button type="button" class="speed-btn active" data-rate="1">標準</button>
+      <div class="controls-main-row">
+        <div class="controls-group">
+          <button type="button" class="btn-ctrl btn-primary-digest" id="btnDigestPlay">▶ ダイジェスト連続再生</button>
+          <button type="button" class="btn-ctrl btn-icon-only" id="btnPlayPause" title="再生 / 一時停止 (Space)">⏯</button>
+          <button type="button" class="btn-ctrl" id="btnReplay" title="現在のクリップを頭から再生 (R)">↺ もう1回</button>
+          <button type="button" class="btn-ctrl btn-icon-only" id="btnPrev" title="前のクリップ (←)">⏮</button>
+          <button type="button" class="btn-ctrl btn-icon-only" id="btnNext" title="次のクリップ (→)">⏭</button>
         </div>
-        <button type="button" class="toggle-chip on hide-in-tv" id="btnToggleRuby">ふりがな ON</button>
-        <button type="button" class="toggle-chip hide-in-tv" id="btnToggleMemo">メモ表示 OFF</button>
-        <button type="button" class="btn-ctrl only-in-tv" id="btnCycleCaptionMode">💬 字幕:5秒</button>
-        <button type="button" class="btn-ctrl only-in-tv" id="btnToggleVideoFill">🔍 画面いっぱい:OFF</button>
-        <button type="button" class="btn-ctrl btn-danger only-in-tv" id="btnExitTvMode">✕ 終了</button>
+
+        <div class="controls-group">
+          <div class="speed-group" role="group" aria-label="再生速度">
+            <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
+            <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
+            <button type="button" class="speed-btn active" data-rate="1">標準</button>
+          </div>
+          <button type="button" class="toggle-chip on hide-in-tv" id="btnToggleRuby">ふりがな ON</button>
+          <button type="button" class="toggle-chip hide-in-tv" id="btnToggleMemo">メモ表示 OFF</button>
+          <button type="button" class="btn-ctrl only-in-tv" id="btnCycleCaptionMode">💬 字幕:5秒</button>
+          <button type="button" class="btn-ctrl only-in-tv" id="btnToggleVideoFill">🔍 画面いっぱい:OFF</button>
+          <button type="button" class="btn-ctrl btn-danger only-in-tv" id="btnExitTvMode">✕ 終了</button>
+        </div>
       </div>
     </section>
 
@@ -1551,6 +1612,7 @@
         btnToggleMemo: document.getElementById('btnToggleMemo'),
         totalDurationBadge: document.getElementById('totalDurationBadge'),
         clipGrid: document.getElementById('clipGrid'),
+        tvSceneStrip: document.getElementById('tvSceneStrip'),
         liveTimeChip: document.getElementById('liveTimeChip'),
         saveToast: document.getElementById('saveToast'),
         editStartDisplay: document.getElementById('editStartDisplay'),
@@ -1692,6 +1754,7 @@
 
       function renderClipGrid() {
         el.clipGrid.innerHTML = '';
+        el.tvSceneStrip.innerHTML = '';
         let totalSec = 0;
 
         clips.forEach((clip, idx) => {
@@ -1714,6 +1777,21 @@
             playSingleClip(idx);
           });
           el.clipGrid.appendChild(card);
+
+          // Compact theme button inside TV mode ☰ menu
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'tv-scene-pill' + (idx === currentIndex ? ' active' : '');
+          pill.textContent = clip.title;
+          pill.addEventListener('click', () => {
+            // Auto-close TV menu immediately after selecting a scene so video stays 100% unobstructed
+            if (isTvMode) {
+              document.body.classList.remove('tv-controls-open');
+              el.btnToggleTvControls.textContent = '☰';
+            }
+            playSingleClip(idx);
+          });
+          el.tvSceneStrip.appendChild(pill);
         });
 
         const mins = Math.floor(totalSec / 60);
