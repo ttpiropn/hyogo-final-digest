@@ -1,0 +1,26 @@
+{
+  "name": "必殺ドリブル「入れ替え」解説プレイヤー",
+  "short_name": "入れ替えドリブル",
+  "description": "小学生（U-8）向け・テレビ投影対応の「入れ替え」ドリブル徹底解説ダイジェストプレイヤー",
+  "start_url": "./irekae.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060d19",
+  "theme_color": "#07101f",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./irekae-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./irekae-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
